@@ -677,7 +677,6 @@ class Evento extends CommonDBTM
         echo "<div class='card mb-3 ge-current" . ($late ? ' late' : '') . "'><div class='card-header ge-hd' style='--kc:" . ($late ? '#ef4444' : '#3b82f6') . "'><h3 class='card-title'><i class='ti ti-player-play me-2'></i>Etapa atual: " . $e(Fase::name($p['code'])) . "</h3>"
             . "<div class='card-actions small text-secondary'>" . $e(Fase::area($p)) . ' · há ' . Menu::days(Fase::elapsed($p)) . ' dia(s)' . ((int) $p['slo_days'] ? ' · SLO ' . (int) $p['slo_days'] . ' dia(s)' : '')
             . ($late ? " · <b class='text-danger'>atrasada</b>" : ($warn ? " · <b class='text-warning'>perto do prazo</b>" : '')) . ($ticket ? " · <a href='" . $e(\Ticket::getFormURLWithID($ticket)) . "'>chamado #$ticket</a>" : '') . "</div></div><div class='card-body'>";
-        echo Fase::timer($p, 'panel');
         echo "<p class='mb-2'>" . $e($etapa['description'] ?? '') . "</p>";
         echo Abas::phaseGuide($this, $p);
         if ($missing) {

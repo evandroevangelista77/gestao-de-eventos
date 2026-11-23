@@ -307,7 +307,7 @@ class Lista
                 . ($money && (float) $c['budget_estimated'] ? "<tr><th>Orçamento previsto</th><td>" . $e(Menu::money((float) $c['budget_estimated'])) . "</td></tr>" : '')
                 . ($c['partner'] ? "<tr><th>Parceiro</th><td>" . $e($c['partner']) . "</td></tr>" : '') . "</tbody></table>";
             if ($open && $i['active']) {
-                $h .= "<h4 class='mt-3'>Etapa atual</h4>" . Fase::timer($i['active'], 'panel') . Fase::summary($ev, $i['active'], $phases[$id]);
+                $h .= "<h4 class='mt-3'>Etapa atual</h4>" . Fase::summary($ev, $i['active'], $phases[$id]);
             }
             $h .= "<div class='d-flex gap-2 mt-3 flex-wrap'><a class='btn btn-primary' href='" . $e(Evento::getFormURLWithID($id)) . "'><i class='ti ti-external-link me-1'></i>Abrir evento</a>"
                 . "<a class='btn btn-outline-secondary' href='" . $e(Evento::tabUrl($id, 'aprovacoes')) . "'><i class='ti ti-signature me-1'></i>Aprovações</a></div>";
