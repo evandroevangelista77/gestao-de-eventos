@@ -55,6 +55,24 @@
         b.setAttribute('aria-expanded', closed ? 'false' : 'true');
     });
 
+    // ---------------------------------------------------------------- seções dentro da aba da etapa
+    const initSub = () => document.querySelectorAll('.ge-subwrap:not([data-ready])').forEach((w) => {
+        const secs = [...w.querySelectorAll(':scope > .ge-sub')];
+        const btns = [...w.querySelectorAll(':scope > .ge-subnav .ge-subbtn')];
+        const key = 'ge-sub-' + w.dataset.tab;
+        let want = new URLSearchParams(location.search).get('sub');
+        if (!secs.some((x) => x.dataset.sub === want)) { try { want = sessionStorage.getItem(key); } catch (e) { want = null; } }
+        if (!secs.some((x) => x.dataset.sub === want)) want = secs[0]?.dataset.sub;
+        const show = (name) => {
+            secs.forEach((x) => x.classList.toggle('on', x.dataset.sub === name));
+            btns.forEach((b) => b.classList.toggle('on', b.dataset.sub === name));
+            try { sessionStorage.setItem(key, name); } catch (e) { /* sem armazenamento */ }
+        };
+        btns.forEach((b) => b.addEventListener('click', () => show(b.dataset.sub)));
+        w.dataset.ready = '1';
+        show(want);
+    });
+
     // ---------------------------------------------------------------- cronômetro
     const t0 = Date.now();
     const p2 = (n) => String(n).padStart(2, '0');
@@ -90,6 +108,7 @@
 
     // ---------------------------------------------------------------- cores
     const paint = () => {
+        initSub();
         document.querySelectorAll('.nav-tabs .nav-link, .nav-link[data-bs-toggle="tab"]').forEach((a) => {
             const c = COLORS[a.textContent.trim().toLowerCase().replace(/\s*\d+$/, '')];
             if (c && !a.dataset.gec && !a.querySelector('.ge-t')) { a.dataset.gec = '1'; a.classList.add('ge-t'); a.style.setProperty('--kc', c); }

@@ -605,3 +605,14 @@
 
 .ge-list-title { font-size: 1.3rem; font-weight: 800; color: var(--ge-title, #38bdf8); margin: 0 0 .7rem; }
 .ge-list-title em { font-style: normal; font-size: .78rem; font-weight: 700; color: var(--tblr-secondary-color); border: 1px solid var(--tblr-border-color); border-radius: 999px; padding: .02rem .55rem; margin-left: .4rem; }
+
+/* abas por etapa: botões das seções dentro da aba */
+.ge-subnav { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.ge-subbtn { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem 1rem; border-radius: 999px; font-weight: 700; cursor: pointer; color: #fff;
+    background: transparent; border: 1px solid var(--tblr-border-color); transition: color .2s, background .2s, border-color .2s, box-shadow .2s; }
+.ge-subbtn i { font-size: 1.15rem; }
+.ge-subbtn .badge { background: color-mix(in srgb, #fff 18%, transparent); color: #fff; }
+.ge-subbtn:hover { color: var(--kc); border-color: var(--kc); box-shadow: 0 0 14px color-mix(in srgb, var(--kc) 45%, transparent); }
+.ge-subbtn.on { background: var(--kc); border-color: var(--kc); color: #0b1220; }
+.ge-subbtn.on .badge { background: #0b1220; color: var(--kc); }
+.ge-subwrap[data-ready] > .ge-sub:not(.on) { display: none; }

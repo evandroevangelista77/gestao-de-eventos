@@ -123,8 +123,17 @@ class Evento extends CommonDBTM
     /** Endereço do evento já na aba pedida (aprovacoes, planejamento…). */
     public static function tabUrl(int $id, string $tab): string
     {
+        // um módulo (marketing, logística…) mora dentro da aba da sua etapa; com várias seções, `sub` escolhe a seção
+        $sub = '';
+        foreach (Abas::GROUPS as $group => [, , , $mods]) {
+            if (in_array($tab, $mods, true)) {
+                $sub = count($mods) > 1 ? '&sub=' . rawurlencode($tab) : '';
+                $tab = $group;
+                break;
+            }
+        }
         $n = array_search($tab, Abas::TABS, true);
-        return self::getFormURLWithID($id) . ($n ? '&forcetab=' . rawurlencode(Abas::class . '$' . $n) : '');
+        return self::getFormURLWithID($id) . ($n ? '&forcetab=' . rawurlencode(Abas::class . '$' . $n) : '') . $sub;
     }
 
     // ------------------------------------------------------------------ regras de dados
@@ -579,9 +588,6 @@ class Evento extends CommonDBTM
             echo $money('sponsorship_estimated', 'Patrocínio previsto (R$)');
         }
         echo "<div class='col-md-8'><label class='form-label'>Contrato / confirmação de participação (link)</label><input class='form-control' name='participation_url' maxlength='500' placeholder='https://… (ou anexe em Documentos, etapa Avaliação)' value='" . $e($f['participation_url']) . "' $dis></div>";
-        echo $section('Centro de custo (OTC)', 'ti-receipt-2', 'centrocusto');
-        echo $text('cc_number', 'Número do centro de custo', 'col-md-3', 'criado pelo OTC');
-        echo $text('cc_description', 'Descrição do centro de custo', 'col-md-5');
         if (!$new) {
             echo $section('Projeto e documentos', 'ti-folders', 'planejamento');
             echo "<div class='col-md-6'><label class='form-label'>Projeto no GLPI</label>" . Project::dropdown(['name' => 'projects_id', 'value' => (int) $f['projects_id'], 'display' => false, 'width' => '100%', 'disabled' => $dis !== '', 'used' => Projeto::usedIds($this->getID())])

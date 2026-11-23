@@ -18,12 +18,25 @@ use Throwable;
  */
 class Abas extends CommonGLPI
 {
-    /** número da aba => chave */
-    public const TABS = [1 => 'aprovacoes', 2 => 'planejamento', 3 => 'checklists', 4 => 'marketing', 5 => 'compras', 6 => 'financeiro', 7 => 'viagens', 8 => 'logistica', 9 => 'execucao', 10 => 'encerramento', 11 => 'historico', 12 => 'avisos'];
+    /** número da aba => chave: uma aba por etapa do fluxo (grupo) e as abas que atravessam o evento */
+    public const TABS = [1 => 'g_aprovacao', 2 => 'g_centrocusto', 3 => 'g_planejamento', 4 => 'g_compras', 5 => 'g_producao', 6 => 'g_prontidao', 7 => 'g_execucao', 8 => 'g_encerramento', 9 => 'financeiro', 10 => 'historico', 11 => 'avisos'];
+
+    /** aba de etapa => [título, ícone, etapa, [módulos que ela reúne, em seções]] */
+    public const GROUPS = [
+        'g_aprovacao'    => ['Avaliação e aprovação', 'ti ti-signature', 'avaliacao', ['aprovacoes']],
+        'g_centrocusto'  => ['Centro de custo', 'ti ti-receipt-2', 'centrocusto', ['centrocusto']],
+        'g_planejamento' => ['Planejamento', 'ti ti-route', 'planejamento', ['planejamento']],
+        'g_compras'      => ['Compras', 'ti ti-shopping-cart', 'compras', ['compras']],
+        'g_producao'     => ['Produção e logística', 'ti ti-package', 'producao', ['marketing', 'logistica', 'viagens']],
+        'g_prontidao'    => ['Preparação final', 'ti ti-checklist', 'prontidao', ['checklists']],
+        'g_execucao'     => ['Execução', 'ti ti-player-play', 'execucao', ['execucao']],
+        'g_encerramento' => ['Encerramento', 'ti ti-flag-check', 'encerramento', ['encerramento']],
+    ];
 
     /** chave => [título, ícone, etapa a que pertence] */
     public const META = [
         'aprovacoes'   => ['Aprovações', 'ti ti-signature', 'avaliacao'],
+        'centrocusto'  => ['Centro de custo', 'ti ti-receipt-2', 'centrocusto'],
         'planejamento' => ['Planejamento', 'ti ti-route', 'planejamento'],
         'checklists'   => ['Checklists', 'ti ti-list-check', ''],
         'marketing'    => ['Marketing', 'ti ti-speakerphone', 'producao'],
@@ -40,12 +53,13 @@ class Abas extends CommonGLPI
     /** chave => cor da aba (título da aba e cabeçalhos dos cartões dentro dela) */
     public const COLORS = [
         'aprovacoes' => '#a78bfa', 'planejamento' => '#38bdf8', 'checklists' => '#34d399', 'marketing' => '#f472b6', 'compras' => '#fb923c', 'financeiro' => '#eab308',
-        'viagens' => '#22d3ee', 'logistica' => '#84cc16', 'execucao' => '#60a5fa', 'encerramento' => '#f87171', 'historico' => '#94a3b8', 'avisos' => '#f59e0b',
+        'viagens' => '#22d3ee', 'logistica' => '#84cc16', 'execucao' => '#60a5fa', 'encerramento' => '#f87171', 'historico' => '#94a3b8', 'avisos' => '#f59e0b', 'centrocusto' => '#ff7a59',
+        'g_aprovacao' => '#a78bfa', 'g_centrocusto' => '#ff7a59', 'g_planejamento' => '#38bdf8', 'g_compras' => '#fb923c', 'g_producao' => '#f472b6', 'g_prontidao' => '#34d399', 'g_execucao' => '#60a5fa', 'g_encerramento' => '#f87171',
     ];
 
     /** etapa => abas onde se cumpre o que ela exige */
     private const GUIDE = [
-        'briefing' => [], 'avaliacao' => ['aprovacoes', 'financeiro'], 'centrocusto' => ['financeiro'], 'planejamento' => ['planejamento', 'financeiro', 'aprovacoes'], 'compras' => ['compras', 'aprovacoes', 'financeiro'],
+        'briefing' => [], 'avaliacao' => ['aprovacoes', 'financeiro'], 'centrocusto' => ['centrocusto'], 'planejamento' => ['planejamento', 'financeiro', 'aprovacoes'], 'compras' => ['compras', 'aprovacoes', 'financeiro'],
         'producao' => ['marketing', 'logistica', 'checklists', 'viagens'], 'prontidao' => ['checklists', 'logistica'], 'execucao' => ['execucao'], 'encerramento' => ['encerramento', 'financeiro', 'marketing'],
     ];
 
@@ -65,7 +79,7 @@ class Abas extends CommonGLPI
         }
         $h = "<div class='ge-pop-ev'><span class='badge ge-badge' style='--c:$sColor'>Evento " . $e(mb_strtolower($sLabel)) . '</span>'
             . ($active ? ' · etapa atual: <b>' . $e(Fase::name($active['code'])) . '</b>' : '') . '</div>';
-        $code = self::META[$key][2] ?? '';
+        $code = self::GROUPS[$key][2] ?? (self::META[$key][2] ?? '');
         if ($code && isset($phases[$code])) {
             return $h . Fase::summary($ev, $phases[$code], $phases);
         }
@@ -80,6 +94,25 @@ class Abas extends CommonGLPI
         return $h . "<div class='ge-pop-sec run'><div class='ge-pop-t'><i class='ti ti-info-circle me-1'></i>Esta aba</div><ul>" . implode('', array_map(fn ($l) => "<li>$l</li>", $lines)) . '</ul></div>';
     }
 
+    /** Quantidade de itens abertos de cada módulo (selo das seções e das abas). */
+    public static function counts(int $id): array
+    {
+        $n = fn (string $kind, array $w = []) => Registro::countKind($id, $kind, $w);
+        return [
+            'aprovacoes' => countElementsInTable(Aprovacao::getTable(), ['plugin_gestaoeventos_eventos_id' => $id, 'status' => 'pending']),
+            'centrocusto' => 0, 'planejamento' => $n('marco', ['status' => ['a_fazer', 'andamento', 'bloqueado']]), 'checklists' => $n('checklist', ['status' => 'a_fazer']),
+            'marketing' => $n('peca') + $n('convidado') + $n('brinde'), 'compras' => $n('compra'), 'financeiro' => 0, 'viagens' => countElementsInTable(Viajante::getTable(), ['plugin_gestaoeventos_eventos_id' => $id]),
+            'logistica' => $n('material') + $n('reserva'), 'execucao' => $n('ocorrencia', ['status' => 'aberta']), 'encerramento' => 0, 'historico' => 0, 'avisos' => 0,
+        ];
+    }
+
+    /** Módulos de uma aba que o perfil pode ver. */
+    private static function visibleModules(string $tab): array
+    {
+        $mods = self::GROUPS[$tab][3] ?? [$tab];
+        return array_values(array_filter($mods, fn ($m) => Acesso::canView($m)));
+    }
+
     public function getTabNameForItem(CommonGLPI $item, $withtemplate = 0)
     {
         if (!$item instanceof Evento || $item->isNewItem()) {
@@ -87,22 +120,18 @@ class Abas extends CommonGLPI
         }
         $count = (bool) ($_SESSION['glpishow_count_on_tabs'] ?? false);
         $id = $item->getID();
-        $n = fn (string $kind, array $w = []) => $count ? Registro::countKind($id, $kind, $w) : 0;
-        $counts = [
-            'aprovacoes' => $count ? countElementsInTable(Aprovacao::getTable(), ['plugin_gestaoeventos_eventos_id' => $id, 'status' => 'pending']) : 0,
-            'planejamento' => $n('marco', ['status' => ['a_fazer', 'andamento', 'bloqueado']]), 'checklists' => $n('checklist', ['status' => 'a_fazer']),
-            'marketing' => $n('peca') + $n('convidado') + $n('brinde'), 'compras' => $n('compra'), 'financeiro' => 0, 'viagens' => $count ? countElementsInTable(Viajante::getTable(), ['plugin_gestaoeventos_eventos_id' => $id]) : 0,
-            'logistica' => $n('material') + $n('reserva'), 'execucao' => $n('ocorrencia', ['status' => 'aberta']), 'encerramento' => 0, 'historico' => 0, 'avisos' => 0,
-        ];
+        $counts = $count ? self::counts($id) : [];
         $titles = [];
         $phases = Fase::forEvento($id);
         foreach (self::TABS as $num => $key) {
-            if (!Acesso::canView($key)) {
+            $mods = self::visibleModules($key);
+            if (!$mods) {
                 continue;
             }
-            [$label, $icon] = self::META[$key];
+            [$label, $icon] = self::GROUPS[$key] ?? self::META[$key];
+            $total = array_sum(array_map(fn ($m) => $counts[$m] ?? 0, $mods));
             $titles[$num] = "<span class='ge-t' style='--kc:" . self::COLORS[$key] . "'><span class='ge-pop-src' hidden>" . self::tabPopover($item, $key, $phases) . '</span>'
-                . self::createTabEntry($label, $counts[$key], Evento::class, $icon) . '</span>';
+                . self::createTabEntry($label, $total, Evento::class, $icon) . '</span>';
         }
         return $titles;
     }
@@ -116,17 +145,46 @@ class Abas extends CommonGLPI
         if (!$key) {
             return false;
         }
-        if (!Acesso::canView($key)) {
+        $mods = self::visibleModules($key);
+        if (!$mods) {
             echo "<div class='ge ge-tab'><div class='alert alert-warning'><i class='ti ti-lock me-1'></i>Seu perfil não tem acesso a este módulo.</div></div>";
             return true;
         }
+        echo "<div class='ge-k' style='--kc:" . self::COLORS[$key] . "'>";
+        if (count($mods) > 1) {
+            // várias seções na mesma etapa: botões no alto, uma seção por vez
+            $counts = self::counts($item->getID());
+            echo "<div class='ge-subwrap' data-tab='" . Menu::e($key) . "'><div class='ge-subnav'>";
+            foreach ($mods as $m) {
+                echo "<button type='button' class='ge-subbtn' data-sub='$m' style='--kc:" . self::COLORS[$m] . "'><i class='" . self::META[$m][1] . "'></i>" . Menu::e(self::META[$m][0])
+                    . ($counts[$m] ? " <span class='badge'>" . (int) $counts[$m] . '</span>' : '') . '</button>';
+            }
+            echo '</div>';
+            foreach ($mods as $m) {
+                echo "<section class='ge-sub' data-sub='$m' style='--kc:" . self::COLORS[$m] . "'>";
+                self::module($item, $m);
+                echo '</section>';
+            }
+            echo '</div>';
+        } else {
+            self::module($item, $mods[0]);
+        }
+        echo '</div>' . Menu::script('vivo.js') . Menu::script('drawer.js') . Menu::script('gestaoeventos.js');
+        return true;
+    }
+
+    /** Conteúdo de um módulo (uma parte do processo). */
+    private static function module(Evento $item, string $key): void
+    {
         $edit = $item->canEditData() && Acesso::canEdit($key);
         $back = Evento::tabUrl($item->getID(), $key);
-        echo "<div class='ge-k' style='--kc:" . self::COLORS[$key] . "'>";
         echo Dicas::strip($item, $key);
         switch ($key) {
             case 'aprovacoes':
                 Aprovacao::tab($item, $edit);
+                break;
+            case 'centrocusto':
+                self::centroCusto($item, $edit, $back);
                 break;
             case 'planejamento':
                 self::planejamento($item, $edit, $back);
@@ -162,8 +220,25 @@ class Abas extends CommonGLPI
                 Alerta::tab($item, $edit);
                 break;
         }
-        echo '</div>' . Menu::script('vivo.js') . Menu::script('drawer.js') . Menu::script('gestaoeventos.js');
-        return true;
+    }
+
+    /** Aba Centro de custo: o OTC informa o número criado no ERP; ao salvar, a etapa avança sozinha. */
+    private static function centroCusto(Evento $ev, bool $edit, string $back): void
+    {
+        $e = [Menu::class, 'e'];
+        $f = $ev->fields;
+        echo "<div class='ge ge-tab'>" . self::banner($ev, 'centrocusto');
+        $dis = $edit ? '' : 'disabled';
+        echo "<form method='post' action='" . $e(Evento::getFormURL()) . "' class='card mb-3'><div class='card-header'><h3 class='card-title'><i class='ti ti-receipt-2 me-2'></i>Centro de custo do evento</h3>"
+            . "<div class='card-actions small text-secondary'>criado pelo OTC no ERP</div></div><div class='card-body row g-3'>"
+            . "<input type='hidden' name='id' value='" . (int) $ev->getID() . "'><input type='hidden' name='_back' value='" . $e($back) . "'>"
+            . "<div class='col-md-3'><label class='form-label required'>Número do centro de custo</label><input class='form-control' name='cc_number' maxlength='60' placeholder='ex.: 907.60' value='" . $e($f['cc_number']) . "' $dis></div>"
+            . "<div class='col-md-6'><label class='form-label required'>Descrição</label><input class='form-control' name='cc_description' maxlength='255' placeholder='ex.: Workshop Cloud - Marketing' value='" . $e($f['cc_description']) . "' $dis></div>"
+            . "<div class='col-md-3'><label class='form-label'>Orçamento previsto</label><div class='form-control-plaintext fw-bold'>" . ((float) $f['budget_estimated'] && Acesso::canView('financeiro') ? $e(Menu::money((float) $f['budget_estimated'])) : '—') . '</div></div>'
+            . "<div class='col-12 small text-secondary'>Peça ao OTC a criação do centro de custo. Quando o número e a descrição forem salvos aqui, a etapa é concluída sozinha e o planejamento começa.</div></div>"
+            . ($edit ? "<div class='card-footer'><button class='btn btn-primary' name='update' value='1'><i class='ti ti-device-floppy me-1'></i>Salvar centro de custo</button></div>" : '');
+        Html::closeForm();
+        echo '</div>';
     }
 
     // ------------------------------------------------------------------ cabeçalho de cada aba
