@@ -139,6 +139,34 @@ function plugin_gestaoeventos_install(): bool
         }
     }
 
+    // etapa nova no meio do fluxo (1.4.0): acerta a posição nas fases dos eventos e cria a etapa onde faltar.
+    // Evento que já passou do ponto (etapa seguinte ativa, concluída ou pulada) recebe a etapa como concluída
+    // (se já tem centro de custo) ou pulada; os demais recebem pendente.
+    $cc = $DB->request(['FROM' => Etapa::getTable(), 'WHERE' => ['code' => 'centrocusto']])->current();
+    if ($cc) {
+        $DB->doQuery('UPDATE `' . Fase::getTable() . '` f JOIN `' . Etapa::getTable() . '` e ON e.code = f.code SET f.position = e.position');
+        foreach ($DB->request(['FROM' => Evento::getTable(), 'WHERE' => ['is_deleted' => 0]]) as $evRow) {
+            $evId = (int) $evRow['id'];
+            if (countElementsInTable(Fase::getTable(), ['plugin_gestaoeventos_eventos_id' => $evId, 'code' => 'centrocusto']) || !$cc['is_active']) {
+                continue;
+            }
+            $ph = Fase::forEvento($evId);
+            if (!$ph) {
+                continue;
+            }
+            $past = count(array_filter($ph, fn ($p) => (int) $p['position'] > (int) $cc['position'] && $p['status'] !== 'pending')) > 0;
+            $row = ['plugin_gestaoeventos_eventos_id' => $evId, 'code' => 'centrocusto', 'position' => (int) $cc['position'], 'groups_id' => (int) $cc['groups_id'], 'slo_days' => (int) $cc['slo_days'], 'warn_pct' => (int) $cc['warn_pct']];
+            if ($past) {
+                $at = $ph['avaliacao']['date_end'] ?? null;
+                $has = trim((string) $evRow['cc_number']) !== '';
+                $row += ['status' => $has ? 'done' : 'skipped', 'date_start' => $at, 'date_end' => $at, 'users_id_done' => $has ? (int) $evRow['users_id_owner'] : 0];
+            } else {
+                $row += ['status' => 'pending'];
+            }
+            $DB->insert(Fase::getTable(), $row);
+        }
+    }
+
     // regra padrão dos avisos (evento 0)
     if (!countElementsInTable(Alerta::getTable(), ['plugin_gestaoeventos_eventos_id' => 0])) {
         $DB->insert(Alerta::getTable(), ['plugin_gestaoeventos_eventos_id' => 0] + array_diff_key(Alerta::DEFAULTS, ['plugin_gestaoeventos_eventos_id' => 1]) + ['date_mod' => date('Y-m-d H:i:s')]);

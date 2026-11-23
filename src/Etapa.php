@@ -26,7 +26,8 @@ class Etapa
      */
     public const DEFAULTS = [
         'briefing'     => ['Solicitação e briefing', 'Marketing', 'all', 3, 'O solicitante preenche o briefing e envia; Marketing faz a triagem (aceita ou devolve) e confere a antecedência mínima.', 'briefing_ok', 'activation'],
-        'avaliacao'    => ['Avaliação e aprovação', 'Diretoria', 'all', 5, 'Viabilidade, centro de custo e proposta de orçamento seguem para a aprovação formal da liderança e das alçadas.', 'aprovado', 'activation'],
+        'avaliacao'    => ['Avaliação e aprovação', 'Diretoria', 'all', 5, 'Viabilidade e proposta de orçamento seguem para a aprovação formal da liderança e das alçadas.', 'aprovado', 'activation'],
+        'centrocusto'  => ['Criação do centro de custo', 'OTC', 'all', 3, 'O OTC cria o centro de custo no ERP e o número é informado no evento. Sem ele o planejamento e as compras não começam.', 'centro_custo', 'activation'],
         'planejamento' => ['Abertura e planejamento', 'PMO', 'all', 7, 'GP designado, projeto no GLPI, kickoff, cronograma com marcos, RACI, riscos e o orçamento base aprovado.', 'planejamento_ok', 'activation'],
         'compras'      => ['Cotações e contratações', 'Compras', 'all', 15, 'Compras cota, negocia e contrata. Nada é comprometido sem aprovação, contrato/confirmação e verba disponível.', 'compras_ok', 'activation'],
         'producao'     => ['Produção e logística', 'Marketing / Logística', 'completo', 20, 'Peças, brindes, materiais, viagens e reservas em produção; entregas e dependências sob controle.', 'producao_ok', 'activation'],
@@ -47,7 +48,8 @@ class Etapa
 
     public const REQUIREMENTS = [
         'briefing_ok'     => 'briefing completo, triagem aceita e antecedência',
-        'aprovado'        => 'centro de custo e aprovação formal',
+        'aprovado'        => 'aprovação formal de entrada',
+        'centro_custo'    => 'número do centro de custo criado pelo OTC',
         'planejamento_ok' => 'GP, projeto, kickoff, marcos e orçamento base aprovado',
         'compras_ok'      => 'compras sem pendência de aprovação ou contrato',
         'producao_ok'     => 'checklists críticos e entregas sem pendência',

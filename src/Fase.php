@@ -145,9 +145,6 @@ class Fase
                 }
                 break;
             case 'aprovado':
-                if (trim((string) $fl['cc_number']) === '') {
-                    $out[] = 'Informe o centro de custo (dados do evento).';
-                }
                 $st = Aprovacao::stateFor($id, 'entrada');
                 $out[] = match ($st) {
                     'approved' => null,
@@ -157,6 +154,14 @@ class Fase
                     default => 'Solicite a aprovação formal de entrada (aba Aprovações).',
                 };
                 $out = array_values(array_filter($out));
+                break;
+            case 'centro_custo':
+                if (trim((string) $fl['cc_number']) === '') {
+                    $out[] = 'O OTC precisa criar o centro de custo e o número ser informado no evento (seção Centro de custo).';
+                }
+                if (trim((string) $fl['cc_description']) === '') {
+                    $out[] = 'Informe a descrição do centro de custo (seção Centro de custo).';
+                }
                 break;
             case 'planejamento_ok':
                 if (!(int) $fl['users_id_gp']) {

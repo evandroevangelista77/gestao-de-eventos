@@ -45,7 +45,7 @@ class Abas extends CommonGLPI
 
     /** etapa => abas onde se cumpre o que ela exige */
     private const GUIDE = [
-        'briefing' => [], 'avaliacao' => ['aprovacoes', 'financeiro'], 'planejamento' => ['planejamento', 'financeiro', 'aprovacoes'], 'compras' => ['compras', 'aprovacoes', 'financeiro'],
+        'briefing' => [], 'avaliacao' => ['aprovacoes', 'financeiro'], 'centrocusto' => ['financeiro'], 'planejamento' => ['planejamento', 'financeiro', 'aprovacoes'], 'compras' => ['compras', 'aprovacoes', 'financeiro'],
         'producao' => ['marketing', 'logistica', 'checklists', 'viagens'], 'prontidao' => ['checklists', 'logistica'], 'execucao' => ['execucao'], 'encerramento' => ['encerramento', 'financeiro', 'marketing'],
     ];
 
@@ -436,7 +436,8 @@ class Abas extends CommonGLPI
     /** Modelo de checklist por etapa: [título, crítico] */
     public const CHECKLIST_MODEL = [
         'briefing' => [['Briefing completo e validado pelo solicitante', 0], ['Antecedência mínima conferida', 0]],
-        'avaliacao' => [['Viabilidade analisada', 0], ['Centro de custo validado pelo Financeiro', 1], ['Contrato ou confirmação de participação anexado', 1], ['Proposta de orçamento revisada', 0]],
+        'avaliacao' => [['Viabilidade analisada', 0], ['Contrato ou confirmação de participação anexado', 1], ['Proposta de orçamento revisada', 0]],
+        'centrocusto' => [['Solicitação de criação enviada ao OTC', 0], ['Centro de custo criado no ERP e número informado no evento', 1], ['Centro de custo validado pelo Financeiro', 0]],
         'planejamento' => [['GP designado', 0], ['Kickoff realizado e ata registrada', 1], ['RACI confirmado no kickoff', 1], ['Riscos iniciais registrados', 0], ['Orçamento base aprovado', 1], ['Pasta SharePoint criada (01 a 08)', 0]],
         'compras' => [['Duas ou mais cotações por item relevante (ou justificativa)', 0], ['Contratos revisados pelo Jurídico quando aplicável', 0], ['Aprovação da alçada antes de contratar', 1]],
         'producao' => [['Brindes e materiais aprovados e em produção', 1], ['Peças de comunicação aprovadas pelo Marketing', 1], ['Viagens e hospedagens reservadas', 0], ['Materiais enviados ao local', 0]],

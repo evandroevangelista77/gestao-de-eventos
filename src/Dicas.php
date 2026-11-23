@@ -120,7 +120,7 @@ class Dicas
         // data do evento
         if ($f['date_start']) {
             $days = (int) floor((strtotime($f['date_start']) - $now) / 86400);
-            if ($days >= 0 && $days <= 14 && $p && in_array($p['code'], ['briefing', 'avaliacao', 'planejamento', 'compras'], true)) {
+            if ($days >= 0 && $days <= 14 && $p && in_array($p['code'], ['briefing', 'avaliacao', 'centrocusto', 'planejamento', 'compras'], true)) {
                 $add('late', "O evento começa em $days dia(s) e ainda está em \"" . Fase::name($p['code']) . '": priorize o que impede avançar.', null, 'GP');
             }
             if ($days >= 0 && $days <= 30 && (int) $f['audience'] > 0 && $n('convidado', ['status' => ['confirmado', 'presente']]) < 0.6 * (int) $f['audience']) {
@@ -164,6 +164,11 @@ class Dicas
                 }
                 if (trim((string) $f['participation_url']) === '' && !Documentos::countPhase($ev->getID(), 'avaliacao')) {
                     $add('warn', 'Sem contrato ou confirmação de participação: o gate de compras vai bloquear qualquer contratação. Informe o link ou anexe em Documentos.', 'documentos', 'Comercial');
+                }
+                break;
+            case 'centrocusto':
+                if (trim((string) $f['cc_number']) === '') {
+                    $add('todo', 'Peça ao OTC a criação do centro de custo e informe o número e a descrição no evento (seção Centro de custo).', null, 'OTC');
                 }
                 break;
             case 'planejamento':

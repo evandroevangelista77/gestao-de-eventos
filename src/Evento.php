@@ -178,7 +178,7 @@ class Evento extends CommonDBTM
             return 'concluido';
         }
         $phase = (string) $f['current_phase'];
-        if ($phase === '' || in_array($phase, ['briefing', 'avaliacao'], true)) {
+        if ($phase === '' || in_array($phase, ['briefing', 'avaliacao', 'centrocusto'], true)) {
             return 'nao_iniciado';
         }
         if (self::semaforo($ev)) {
@@ -437,6 +437,9 @@ class Evento extends CommonDBTM
         if (in_array('event_type', $this->updates, true)) {
             Fase::sync($this);
         }
+        if (in_array('cc_number', $this->updates, true) || in_array('cc_description', $this->updates, true)) {
+            Fase::autoAdvance($this, 'centrocusto', 'Centro de custo informado pelo OTC: ' . $this->fields['cc_number'] . '.');
+        }
         if (!empty($this->input['_workflow'])) {
             return;
         }
@@ -538,7 +541,7 @@ class Evento extends CommonDBTM
         $money = fn ($name, $label, $col = 'col-md-3') => "<div class='$col'><label class='form-label'>$label</label><input class='form-control' name='$name' value='" . ((float) $f[$name] ? number_format((float) $f[$name], 2, ',', '.') : '') . "' $dis></div>";
         $area = fn ($name, $label, $col = 'col-md-6', $rows = 2) => "<div class='$col'><label class='form-label'>$label</label><textarea class='form-control' rows='$rows' name='$name' $dis>" . $e($f[$name]) . "</textarea></div>";
         $select = fn ($name, $label, $list, $col = 'col-md-3') => "<div class='$col'><label class='form-label'>$label</label>" . Dropdown::showFromArray($name, $list, ['value' => (string) $f[$name], 'display' => false, 'width' => '100%', 'disabled' => $dis !== '']) . "</div>";
-        $sectionColors = ['Identificação' => '#38bdf8', 'Objetivo' => '#f472b6', 'Data e local' => '#34d399', 'Necessidades' => '#fb923c', 'Orçamento e aprovação' => '#eab308', 'Projeto e documentos' => '#a78bfa'];
+        $sectionColors = ['Centro de custo (OTC)' => '#fb923c', 'Identificação' => '#38bdf8', 'Objetivo' => '#f472b6', 'Data e local' => '#34d399', 'Necessidades' => '#fb923c', 'Orçamento e aprovação' => '#eab308', 'Projeto e documentos' => '#a78bfa'];
         $section = fn ($title, $icon, $phase = '') => "<div class='col-12 ge-section' style='--sc:" . ($sectionColors[$title] ?? '#14b8a6') . "'><i class='ti $icon me-1'></i>$title" . ($phase ? " <span class='text-secondary fw-normal'>· etapa " . $e(Fase::name($phase)) . "</span>" : '') . "</div>";
 
         echo "<form method='post' action='$action' class='card mb-3'><div class='card-header ge-hd' style='--kc:#14b8a6'><h3 class='card-title'><i class='ti ti-file-description me-2'></i>" . ($new ? 'Briefing de entrada' : 'Briefing e dados do evento') . "</h3>"
@@ -575,9 +578,10 @@ class Evento extends CommonDBTM
             echo $money('budget_estimated', 'Orçamento previsto (R$)');
             echo $money('sponsorship_estimated', 'Patrocínio previsto (R$)');
         }
-        echo $text('cc_number', 'Centro de custo', 'col-md-3', 'validado pelo Financeiro');
-        echo $text('cc_description', 'Descrição do centro de custo', 'col-md-3');
         echo "<div class='col-md-8'><label class='form-label'>Contrato / confirmação de participação (link)</label><input class='form-control' name='participation_url' maxlength='500' placeholder='https://… (ou anexe em Documentos, etapa Avaliação)' value='" . $e($f['participation_url']) . "' $dis></div>";
+        echo $section('Centro de custo (OTC)', 'ti-receipt-2', 'centrocusto');
+        echo $text('cc_number', 'Número do centro de custo', 'col-md-3', 'criado pelo OTC');
+        echo $text('cc_description', 'Descrição do centro de custo', 'col-md-5');
         if (!$new) {
             echo $section('Projeto e documentos', 'ti-folders', 'planejamento');
             echo "<div class='col-md-6'><label class='form-label'>Projeto no GLPI</label>" . Project::dropdown(['name' => 'projects_id', 'value' => (int) $f['projects_id'], 'display' => false, 'width' => '100%', 'disabled' => $dis !== '', 'used' => Projeto::usedIds($this->getID())])
