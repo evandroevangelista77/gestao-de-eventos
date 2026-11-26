@@ -194,6 +194,22 @@ class Fase
                     $out[] = "$c aprovação(ões) de compra ou aditivo pendente(s).";
                 }
                 break;
+            case 'cotacoes_ok':
+                foreach (Registro::forEvento($id, 'compra') as $c) {
+                    if (in_array($c['status'], ['cancelado', 'requisicao'], true)) {
+                        continue;
+                    }
+                    $vals = array_filter(Registro::forEvento($id, 'validacao'), fn ($v) => (int) $v['parent_id'] === (int) $c['id']);
+                    $st = array_column($vals, 'status');
+                    $t = '"' . mb_strimwidth((string) $c['title'], 0, 40, '…') . '"';
+                    if (in_array('validada', $st, true) || in_array('ressalva', $st, true)) {
+                        continue;
+                    }
+                    $out[] = in_array('reprovada', $st, true)
+                        ? "A cotação de $t foi reprovada: recote e registre um novo parecer (aba Validação de cotações)."
+                        : "Falta o parecer de validação da cotação de $t (aba Validação de cotações).";
+                }
+                break;
             case 'producao_ok':
                 if ($c = $n('checklist', ['is_critical' => 1, 'status' => 'a_fazer', 'phase' => ['compras', 'producao']])) {
                     $out[] = "$c item(ns) crítico(s) do checklist de compras e produção pendente(s) (aba Checklists).";
@@ -668,6 +684,7 @@ class Fase
             'briefing' => [],
             'planejamento' => [['Marcos', 'marco', ['feito'], ['andamento'], ['a_fazer', 'bloqueado']]],
             'compras' => [['Compras', 'compra', ['recebido', 'pago'], ['aprovacao', 'contrato', 'pedido', 'producao', 'negociacao', 'cotacao'], ['requisicao']]],
+            'validacao' => [['Pareceres', 'validacao', ['validada', 'ressalva'], [], ['pendente', 'reprovada']]],
             'producao' => [['Peças', 'peca', ['aprovada', 'publicada'], ['em_aprovacao'], ['rascunho']], ['Brindes', 'brinde', ['recebido', 'entregue'], ['arte', 'producao'], ['a_definir']],
                 ['Convidados', 'convidado', ['confirmado', 'presente'], [], ['convidado']]],
             'prontidao' => [['Checklists', 'checklist', ['feito', 'na'], [], ['a_fazer']]],

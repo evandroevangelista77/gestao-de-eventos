@@ -99,6 +99,11 @@ class Registro
         'contrato' => ['Contratos e termos', 'ti-file-signature', 'compras', 'compras', [
             'title' => ['Contrato / termo', 'text', '', 1], 'parent_id' => ['Requisição', 'parent', 'compra', 1], 'supplier' => ['Fornecedor', 'text', '', 1], 'doc_ref' => ['Assinatura / URL', 'text', '', 1],
             'date_due' => ['Vencimento', 'date', '', 1], 'status' => ['Situação', 'select', ['minuta' => 'Minuta', 'juridico' => 'Validação Jurídico', 'assinado' => 'Assinado', 'vencido' => 'Vencido'], 1]], []],
+        'validacao' => ['Pareceres de validação', 'ti-scale', 'validacao', 'validacao', [
+            'parent_id' => ['Requisição', 'parent', 'compra', 1], 'supplier' => ['Proposta / fornecedor validado', 'text', '', 1], 'amount_budget' => ['Valor validado (R$)', 'money', '', 1],
+            'category' => ['Critério principal', 'select', ['preco' => 'Menor preço', 'tecnica' => 'Técnica e preço', 'unico' => 'Fornecedor único', 'urgencia' => 'Urgência', 'recorrente' => 'Fornecedor recorrente'], 1],
+            'status' => ['Parecer', 'select', ['pendente' => 'Pendente', 'validada' => 'Validada', 'ressalva' => 'Validada com ressalva', 'reprovada' => 'Reprovada (recotar)'], 1],
+            'date_done' => ['Validado em', 'date', '', 1], 'detail' => ['Análise / ressalvas', 'textarea', '', 0]], ['totals' => ['amount_budget']]],
         'aditivo' => ['Aditivos de custo ou escopo', 'ti-file-plus', 'compras', 'compras', [
             'title' => ['Aditivo', 'text', '', 1], 'parent_id' => ['Requisição', 'parent', 'compra', 1], 'amount_eac' => ['Valor do aditivo (R$)', 'money', '', 1],
             'status' => ['Situação', 'select', ['solicitado' => 'Solicitado', 'aprovado' => 'Aprovado', 'rejeitado' => 'Rejeitado'], 1], 'detail' => ['Justificativa', 'textarea', '', 0]], ['manual_status' => false, 'totals' => ['amount_eac']]],

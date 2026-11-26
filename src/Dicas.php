@@ -200,6 +200,11 @@ class Dicas
                     $add('todo', 'Há contrato aguardando validação do Jurídico ou assinatura.', 'compras', 'Compras / Jurídico');
                 }
                 break;
+            case 'validacao':
+                if ($miss = Fase::missing($ev, ['code' => 'validacao'])) {
+                    $add('todo', $miss[0], 'validacao', 'Financeiro / Solicitante');
+                }
+                break;
             case 'producao':
                 if ($n('peca', ['status' => ['rascunho', 'em_aprovacao']])) {
                     $add('todo', 'Há peças de comunicação sem aprovação do Marketing.', 'marketing', 'Marketing');
