@@ -16,6 +16,7 @@ class Menu
         'evento'      => 'Cada evento, do briefing ao encerramento. Abra o evento, acompanhe a etapa atual e o que falta para concluí-la; as abas levam cada etapa do processo (aprovação, planejamento, compras, financeiro, viagens, execução e encerramento).',
         'calendario'  => 'Os eventos no calendário: cada barra é um evento (a cor mostra a situação), com marcos, prazos críticos e aprovações com vencimento nos dias. Passe o mouse para os detalhes e clique para abrir.',
         'painel'      => 'Quanto tempo o fluxo leva e onde ele para: ciclo médio, tempo de cada etapa contra o SLO, etapas atrasadas agora, aprovações pendentes, retrabalho e Budget × EAC × Realizado.',
+        'compras'     => 'A esteira de compras de todos os eventos: com quem está cada requisição (Compras, demandante ou fornecedor), há quanto tempo está parada, prazos de decisão, propostas vencendo e recotações.',
         'aprovacoes'  => 'Minhas pendências, fila por alçada e histórico de decisões. Nenhuma despesa é comprometida sem aprovação formal registrada aqui.',
         'relatorios'  => 'Relatórios gerenciais com filtros e exportação (CSV): eventos, financeiro, SLO por etapa, aprovações e viagens. O relatório final de cada evento fica na aba Encerramento.',
         'documentos'  => 'Todos os documentos anexados aos eventos (contratos, NFs, comprovantes, peças, atas…). PDF e imagens abrem aqui mesmo; os demais são baixados.',
@@ -32,11 +33,12 @@ class Menu
             'evento'     => ['title' => 'Eventos', 'page' => self::page('/front/evento.php'), 'icon' => 'ti ti-calendar-event'],
             'calendario' => ['title' => 'Calendário', 'page' => self::page('/front/calendario.php'), 'icon' => 'ti ti-calendar'],
             'painel'     => ['title' => 'Painel de Eventos', 'page' => self::page('/front/painel.php'), 'icon' => 'ti ti-chart-dots-3'],
+            'compras'    => ['title' => 'Painel de Compras', 'page' => self::page('/front/compras.php'), 'icon' => 'ti ti-shopping-cart'],
             'aprovacoes' => ['title' => 'Meu Painel', 'page' => self::page('/front/aprovacoes.php'), 'icon' => 'ti ti-checklist'],
             'relatorios' => ['title' => 'Relatórios', 'page' => self::page('/front/relatorios.php'), 'icon' => 'ti ti-report-analytics'],
             'documentos' => ['title' => 'Documentos', 'page' => self::page('/front/documentos.php'), 'icon' => 'ti ti-files'],
         ];
-        foreach (['calendario' => 'calendario', 'painel' => 'painel', 'aprovacoes' => 'aprovacoes', 'relatorios' => 'relatorios', 'documentos' => 'documentos'] as $item => $area) {
+        foreach (['compras' => 'compras', 'calendario' => 'calendario', 'painel' => 'painel', 'aprovacoes' => 'aprovacoes', 'relatorios' => 'relatorios', 'documentos' => 'documentos'] as $item => $area) {
             if (!Acesso::can($area)) {
                 unset($items[$item]);
             }

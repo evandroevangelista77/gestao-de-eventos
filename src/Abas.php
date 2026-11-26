@@ -19,15 +19,16 @@ use Throwable;
 class Abas extends CommonGLPI
 {
     /** número da aba => chave: uma aba por etapa do fluxo (grupo) e as abas que atravessam o evento */
-    public const TABS = [1 => 'g_aprovacao', 2 => 'g_centrocusto', 3 => 'g_planejamento', 4 => 'g_compras', 5 => 'g_validacao', 6 => 'g_producao', 7 => 'g_prontidao', 8 => 'g_execucao', 9 => 'g_encerramento', 10 => 'financeiro', 11 => 'historico', 12 => 'avisos'];
+    public const TABS = [1 => 'g_aprovacao', 2 => 'g_centrocusto', 3 => 'g_planejamento', 4 => 'g_compras', 5 => 'g_validacao', 6 => 'g_contratacao', 7 => 'g_producao', 8 => 'g_prontidao', 9 => 'g_execucao', 10 => 'g_encerramento', 11 => 'financeiro', 12 => 'historico', 13 => 'avisos'];
 
     /** aba de etapa => [título, ícone, etapa, [módulos que ela reúne, em seções]] */
     public const GROUPS = [
         'g_aprovacao'    => ['Avaliação e aprovação', 'ti ti-signature', 'avaliacao', ['aprovacoes']],
         'g_centrocusto'  => ['Centro de custo', 'ti ti-receipt-2', 'centrocusto', ['centrocusto']],
         'g_planejamento' => ['Planejamento', 'ti ti-route', 'planejamento', ['planejamento']],
-        'g_compras'      => ['Compras', 'ti ti-shopping-cart', 'compras', ['compras']],
-        'g_validacao'    => ['Validação de cotações', 'ti ti-scale', 'validacao', ['validacao']],
+        'g_compras'      => ['Cotações', 'ti ti-shopping-cart', 'compras', ['compras']],
+        'g_validacao'    => ['Decisão das cotações', 'ti ti-gavel', 'validacao', ['validacao']],
+        'g_contratacao'  => ['Contratação e compra', 'ti ti-file-signature', 'contratacao', ['contratacao']],
         'g_producao'     => ['Produção e logística', 'ti ti-package', 'producao', ['marketing', 'logistica', 'viagens']],
         'g_prontidao'    => ['Preparação final', 'ti ti-checklist', 'prontidao', ['checklists']],
         'g_execucao'     => ['Execução', 'ti ti-player-play', 'execucao', ['execucao']],
@@ -41,8 +42,9 @@ class Abas extends CommonGLPI
         'planejamento' => ['Planejamento', 'ti ti-route', 'planejamento'],
         'checklists'   => ['Checklists', 'ti ti-list-check', ''],
         'marketing'    => ['Marketing', 'ti ti-speakerphone', 'producao'],
-        'compras'      => ['Compras', 'ti ti-shopping-cart', 'compras'],
-        'validacao'    => ['Validação de cotações', 'ti ti-scale', 'validacao'],
+        'compras'      => ['Cotações', 'ti ti-shopping-cart', 'compras'],
+        'validacao'    => ['Decisão das cotações', 'ti ti-gavel', 'validacao'],
+        'contratacao'  => ['Contratação e compra', 'ti ti-file-signature', 'contratacao'],
         'financeiro'   => ['Financeiro', 'ti ti-cash', 'planejamento'],
         'viagens'      => ['Viagens', 'ti ti-plane', 'producao'],
         'logistica'    => ['Logística', 'ti ti-truck-delivery', 'producao'],
@@ -55,13 +57,13 @@ class Abas extends CommonGLPI
     /** chave => cor da aba (título da aba e cabeçalhos dos cartões dentro dela) */
     public const COLORS = [
         'aprovacoes' => '#a78bfa', 'planejamento' => '#38bdf8', 'checklists' => '#34d399', 'marketing' => '#f472b6', 'compras' => '#fb923c', 'financeiro' => '#eab308',
-        'viagens' => '#22d3ee', 'logistica' => '#84cc16', 'execucao' => '#60a5fa', 'encerramento' => '#f87171', 'historico' => '#94a3b8', 'avisos' => '#f59e0b', 'centrocusto' => '#ff7a59', 'validacao' => '#2dd4bf',
-        'g_aprovacao' => '#a78bfa', 'g_centrocusto' => '#ff7a59', 'g_planejamento' => '#38bdf8', 'g_compras' => '#fb923c', 'g_validacao' => '#2dd4bf', 'g_producao' => '#f472b6', 'g_prontidao' => '#34d399', 'g_execucao' => '#60a5fa', 'g_encerramento' => '#f87171',
+        'viagens' => '#22d3ee', 'logistica' => '#84cc16', 'execucao' => '#60a5fa', 'encerramento' => '#f87171', 'historico' => '#94a3b8', 'avisos' => '#f59e0b', 'centrocusto' => '#ff7a59', 'validacao' => '#2dd4bf', 'contratacao' => '#818cf8',
+        'g_aprovacao' => '#a78bfa', 'g_centrocusto' => '#ff7a59', 'g_planejamento' => '#38bdf8', 'g_compras' => '#fb923c', 'g_validacao' => '#2dd4bf', 'g_contratacao' => '#818cf8', 'g_producao' => '#f472b6', 'g_prontidao' => '#34d399', 'g_execucao' => '#60a5fa', 'g_encerramento' => '#f87171',
     ];
 
     /** etapa => abas onde se cumpre o que ela exige */
     private const GUIDE = [
-        'briefing' => [], 'avaliacao' => ['aprovacoes', 'financeiro'], 'centrocusto' => ['centrocusto'], 'planejamento' => ['planejamento', 'financeiro', 'aprovacoes'], 'compras' => ['compras', 'aprovacoes', 'financeiro'], 'validacao' => ['validacao', 'compras'],
+        'briefing' => [], 'avaliacao' => ['aprovacoes', 'financeiro'], 'centrocusto' => ['centrocusto'], 'planejamento' => ['planejamento', 'financeiro', 'aprovacoes'], 'compras' => ['compras'], 'validacao' => ['validacao', 'compras'], 'contratacao' => ['contratacao', 'aprovacoes', 'financeiro'],
         'producao' => ['marketing', 'logistica', 'checklists', 'viagens'], 'prontidao' => ['checklists', 'logistica'], 'execucao' => ['execucao'], 'encerramento' => ['encerramento', 'financeiro', 'marketing'],
     ];
 
@@ -103,16 +105,19 @@ class Abas extends CommonGLPI
         return [
             'aprovacoes' => countElementsInTable(Aprovacao::getTable(), ['plugin_gestaoeventos_eventos_id' => $id, 'status' => 'pending']),
             'centrocusto' => 0, 'planejamento' => $n('marco', ['status' => ['a_fazer', 'andamento', 'bloqueado']]), 'checklists' => $n('checklist', ['status' => 'a_fazer']),
-            'marketing' => $n('peca') + $n('convidado') + $n('brinde'), 'compras' => $n('compra'), 'validacao' => $n('validacao', ['status' => ['pendente', 'reprovada']]), 'financeiro' => 0, 'viagens' => countElementsInTable(Viajante::getTable(), ['plugin_gestaoeventos_eventos_id' => $id]),
+            'marketing' => $n('peca') + $n('convidado') + $n('brinde'), 'compras' => $n('compra', ['status' => ['requisicao', 'devolvida', 'cotacao', 'fornecedor']]), 'validacao' => $n('compra', ['status' => ['decisao', 'checkpoint']]), 'contratacao' => $n('compra', ['status' => ['negociacao', 'aprovacao', 'contrato', 'pedido']]), 'financeiro' => 0, 'viagens' => countElementsInTable(Viajante::getTable(), ['plugin_gestaoeventos_eventos_id' => $id]),
             'logistica' => $n('material') + $n('reserva'), 'execucao' => $n('ocorrencia', ['status' => 'aberta']), 'encerramento' => 0, 'historico' => 0, 'avisos' => 0,
         ];
     }
 
     /** Módulos de uma aba que o perfil pode ver. */
+    /** módulo => direito que ele usa (quando não tem direito próprio) */
+    private const RIGHT = ['contratacao' => 'compras'];
+
     private static function visibleModules(string $tab): array
     {
         $mods = self::GROUPS[$tab][3] ?? [$tab];
-        return array_values(array_filter($mods, fn ($m) => Acesso::canView($m)));
+        return array_values(array_filter($mods, fn ($m) => Acesso::canView(self::RIGHT[$m] ?? $m)));
     }
 
     public function getTabNameForItem(CommonGLPI $item, $withtemplate = 0)
@@ -178,7 +183,7 @@ class Abas extends CommonGLPI
     /** Conteúdo de um módulo (uma parte do processo). */
     private static function module(Evento $item, string $key): void
     {
-        $edit = $item->canEditData() && Acesso::canEdit($key);
+        $edit = $item->canEditData() && Acesso::canEdit(self::RIGHT[$key] ?? $key);
         $back = Evento::tabUrl($item->getID(), $key);
         echo Dicas::strip($item, $key);
         switch ($key) {
@@ -201,7 +206,10 @@ class Abas extends CommonGLPI
                 self::compras($item, $edit, $back);
                 break;
             case 'validacao':
-                self::validacao($item, $edit, $back);
+                Compras::decisionTab($item, $back, self::banner($item, 'validacao'));
+                break;
+            case 'contratacao':
+                self::contratacao($item, $edit, $back);
                 break;
             case 'financeiro':
                 Financeiro::tab($item, $edit);
@@ -519,8 +527,9 @@ class Abas extends CommonGLPI
         'avaliacao' => [['Viabilidade analisada', 0], ['Contrato ou confirmação de participação anexado', 1], ['Proposta de orçamento revisada', 0]],
         'centrocusto' => [['Solicitação de criação enviada ao OTC', 0], ['Centro de custo criado no ERP e número informado no evento', 1], ['Centro de custo validado pelo Financeiro', 0]],
         'planejamento' => [['GP designado', 0], ['Kickoff realizado e ata registrada', 1], ['RACI confirmado no kickoff', 1], ['Riscos iniciais registrados', 0], ['Orçamento base aprovado', 1], ['Pasta SharePoint criada (01 a 08)', 0]],
-        'compras' => [['Duas ou mais cotações por item relevante (ou justificativa)', 0], ['Contratos revisados pelo Jurídico quando aplicável', 0], ['Aprovação da alçada antes de contratar', 1]],
-        'validacao' => [['Propostas comparadas por requisição', 1], ['Valor validado dentro do orçado ou com justificativa', 1], ['Parecer registrado em todas as contratações', 1]],
+        'compras' => [['Requisições completas (tipo, quantidade, teto)', 1], ['Três cotações por item (ou justificativa)', 1], ['Sem pré-cotação do demandante com fornecedores', 0]],
+        'validacao' => [['Decisão dentro do prazo pedido por Compras', 1], ['Opção acima do teto justificada', 1], ['Dúvidas tratadas em checkpoint de até 30 min', 0]],
+        'contratacao' => [['Aprovação da alçada antes de contratar', 1], ['Contratos revisados pelo Jurídico quando aplicável', 0], ['Compra formalizada no centro de custo', 1], ['Entrega acompanhada até o recebimento', 0]],
         'producao' => [['Brindes e materiais aprovados e em produção', 1], ['Peças de comunicação aprovadas pelo Marketing', 1], ['Viagens e hospedagens reservadas', 0], ['Materiais enviados ao local', 0]],
         'prontidao' => [['Checklist final do local conferido', 1], ['Contatos e contingências distribuídos', 1], ['Lista de convidados confirmada', 0], ['Aceite do GP e do Marketing', 1]],
         'execucao' => [['Credenciamento e presença registrados', 0], ['Ocorrências registradas com evidência', 0]],
@@ -615,79 +624,26 @@ class Abas extends CommonGLPI
         return $h . "</div></div></div>";
     }
 
-    // ------------------------------------------------------------------ compras
+    // ------------------------------------------------------------------ cotações e contratação
 
     private static function compras(Evento $ev, bool $edit, string $back): void
     {
-        $id = $ev->getID();
-        $f = $ev->fields;
-        $okApproved = $f['approval_status'] === 'aprovado';
-        echo "<div class='ge ge-tab'>" . self::banner($ev, 'compras');
+        unset($edit);
+        Compras::tab($ev, $back, self::banner($ev, 'compras'));
+    }
+
+    private static function contratacao(Evento $ev, bool $edit, string $back): void
+    {
+        echo "<div class='ge ge-tab'>" . self::banner($ev, 'contratacao');
         $gate = Gate::commitBlocks($ev, 0.01);
         echo $gate
             ? "<div class='alert alert-warning'><b><i class='ti ti-lock me-1'></i>Contratação bloqueada:</b><ul class='mb-0'>" . implode('', array_map(fn ($m) => '<li>' . Menu::e($m) . '</li>', $gate)) . "</ul></div>"
             : "<div class='alert alert-success py-2'><i class='ti ti-lock-open me-1'></i>Contratação liberada: evento aprovado, confirmação de participação, centro de custo e Budget aprovados.</div>";
-        unset($okApproved);
         echo "<div class='row g-3 mb-3'>" . Registro::block($ev, 'compra', $edit, $back) . "</div>";
-        echo "<div class='row g-3 mb-3'>" . Registro::block($ev, 'proposta', $edit, $back, 'col-xl-6') . Registro::block($ev, 'contrato', $edit, $back, 'col-xl-6') . "</div>";
-        echo "<div class='row g-3'>" . Registro::block($ev, 'aditivo', $edit, $back, 'col-xl-6') . Registro::block($ev, 'recebimento', $edit, $back, 'col-xl-6') . "</div>";
-        echo "<div class='row g-3 mt-0'>" . Registro::block($ev, 'nf', $edit, $back) . "</div>";
-        echo "<div class='small text-secondary mt-2'>Fluxo da compra: requisição → cotação → negociação → <b>aprovação</b> → contrato → pedido → produção → recebimento → pagamento. "
-            . "O bloqueio vale no servidor: uma requisição direta também é recusada e o motivo fica na linha do tempo. O aditivo só altera o valor contratado depois de aprovado.</div></div>";
-    }
-
-    // ------------------------------------------------------------------ validação de cotações
-
-    /** Aba Validação de cotações: comparativo das propostas de cada requisição e o parecer de validação. */
-    private static function validacao(Evento $ev, bool $edit, string $back): void
-    {
-        $e = [Menu::class, 'e'];
-        $id = $ev->getID();
-        $fin = Evento::canFinance() || Acesso::canView('financeiro') || Acesso::canView('compras');
-        $money = fn ($v) => $fin ? $e(Menu::money((float) $v)) : '—';
-        $props = Registro::forEvento($id, 'proposta');
-        $vals = Registro::forEvento($id, 'validacao');
-        $compras = array_filter(Registro::forEvento($id, 'compra'), fn ($c) => !in_array($c['status'], ['cancelado', 'requisicao'], true));
-        $ok = $pend = $rep = 0;
-        $rows = '';
-        foreach ($compras as $c) {
-            $p = array_values(array_filter($props, fn ($x) => (int) $x['parent_id'] === (int) $c['id']));
-            $v = array_values(array_filter($vals, fn ($x) => (int) $x['parent_id'] === (int) $c['id']));
-            $last = $v ? end($v) : null;
-            $st = $last['status'] ?? 'pendente';
-            $st === 'reprovada' ? $rep++ : (in_array($st, ['validada', 'ressalva'], true) ? $ok++ : $pend++);
-            $amts = array_map(fn ($x) => (float) $x['amount_budget'], $p);
-            $min = $amts ? min($amts) : 0;
-            $chosen = array_values(array_filter($p, fn ($x) => $x['status'] === 'escolhida'))[0] ?? null;
-            $ref = $chosen ? (float) $chosen['amount_budget'] : (float) $c['amount_committed'];
-            $diff = (float) $c['amount_budget'] > 0 && $ref > 0 ? ($ref - (float) $c['amount_budget']) / (float) $c['amount_budget'] * 100 : null;
-            $flags = [];
-            if (count($p) < 2) {
-                $flags[] = "<span class='badge bg-yellow-lt'>" . count($p) . ' proposta(s)</span>';
-            }
-            if ($chosen && $min > 0 && (float) $chosen['amount_budget'] > $min) {
-                $flags[] = "<span class='badge bg-orange-lt' title='A escolhida não é a de menor valor: precisa de justificativa'>não é a menor</span>";
-            }
-            if ($diff !== null && $diff > 0) {
-                $flags[] = "<span class='badge bg-red-lt'>+" . number_format($diff, 1, ',', '.') . '% sobre o orçado</span>';
-            }
-            [$lbl, $cor] = match ($st) {
-                'validada' => ['Validada', '#22c55e'], 'ressalva' => ['Com ressalva', '#eab308'], 'reprovada' => ['Reprovada', '#ef4444'], default => ['Aguardando parecer', '#64748b'],
-            };
-            $rows .= '<tr><td><b>' . $e($c['title']) . "</b><div class='small text-secondary'>" . $e($c['supplier'] ?: '—') . '</div></td>'
-                . '<td class="text-center">' . count($p) . '</td><td>' . ($min ? $money($min) : '—') . '</td><td>' . ($chosen ? $e($chosen['supplier']) . ' · ' . $money($chosen['amount_budget']) : '<span class="text-secondary">nenhuma escolhida</span>') . '</td>'
-                . '<td>' . $money($c['amount_budget']) . '</td><td>' . implode(' ', $flags) . "</td><td><span class='badge ge-badge' style='--c:$cor'>$lbl</span></td></tr>";
-        }
-        echo "<div class='ge ge-tab'>" . self::banner($ev, 'validacao');
-        echo "<div class='row g-3 mb-3'>" . Aprovacao::tile('Contratações a validar', (string) count($compras), '#2dd4bf') . Aprovacao::tile('Validadas', (string) $ok, '#22c55e')
-            . Aprovacao::tile('Aguardando parecer', (string) $pend, $pend ? '#f59e0b' : '#22c55e') . Aprovacao::tile('Reprovadas (recotar)', (string) $rep, $rep ? '#ef4444' : '#22c55e') . '</div>';
-        echo "<div class='card mb-3'><div class='card-header'><h3 class='card-title'><i class='ti ti-scale me-2'></i>Comparativo das cotações</h3><div class='card-actions small text-secondary'>propostas da aba Compras</div></div>"
-            . ($rows ? "<div class='table-responsive'><table class='table table-vcenter card-table'><thead><tr><th>Requisição</th><th class='text-center'>Propostas</th><th>Menor valor</th><th>Escolhida</th><th>Orçado</th><th>Pontos de atenção</th><th>Parecer</th></tr></thead><tbody>$rows</tbody></table></div>"
-                : "<div class='card-body text-secondary'>Nenhuma contratação em cotação ou contratada ainda. As requisições aparecem aqui quando saem da fase de requisição na aba Compras.</div>")
-            . '</div>';
-        echo "<div class='row g-3'>" . Registro::block($ev, 'validacao', $edit, $back) . '</div>';
-        echo "<div class='small text-secondary mt-2'>Cada requisição cotada ou contratada precisa de um parecer: <b>validada</b>, <b>validada com ressalva</b> ou <b>reprovada</b> (volta para Compras recotar). "
-            . 'Quando todas tiverem parecer favorável, a etapa pode ser concluída e a produção começa.</div></div>';
+        echo "<div class='row g-3 mb-3'>" . Registro::block($ev, 'contrato', $edit, $back, 'col-xl-6') . Registro::block($ev, 'aditivo', $edit, $back, 'col-xl-6') . "</div>";
+        echo "<div class='row g-3'>" . Registro::block($ev, 'recebimento', $edit, $back, 'col-xl-6') . Registro::block($ev, 'nf', $edit, $back, 'col-xl-6') . "</div>";
+        echo "<div class='small text-secondary mt-2'>Só entra em contratação o que a área demandante decidiu (situação <b>Decidida</b>). Fluxo: alçada → contrato → pedido → produção/entrega → recebimento → pagamento. "
+            . "A formalização ao centro de custo fica registrada aqui, sem e-mail: o bloqueio vale no servidor e o motivo vai para a linha do tempo.</div></div>";
     }
 
     // ------------------------------------------------------------------ logística

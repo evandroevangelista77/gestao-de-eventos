@@ -437,6 +437,7 @@ class Aprovacao
         }
         echo $mine ? '' : "<div class='text-secondary small'>Nada esperando a sua decisão.</div>";
         echo "</div></div>";
+        echo Compras::myQueue($back);
 
         // fila por alçada e últimas decisões: Tabela principal (padrão das listas)
         $buckets = [];

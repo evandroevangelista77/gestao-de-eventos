@@ -29,6 +29,12 @@ class Historico
         'change'    => ['Alteração', 'ti-edit', '#64748b'],
         'finance'   => ['Financeiro', 'ti-cash', '#f59e0b'],
         'triage'    => ['Triagem', 'ti-filter', '#8b5cf6'],
+        'req_return' => ['Requisição devolvida', 'ti-arrow-back-up', '#ef4444'],
+        'requote'   => ['Recotação (retrabalho)', 'ti-refresh-alert', '#f97316'],
+        'decided'   => ['Cotação decidida', 'ti-gavel', '#22c55e'],
+        'checkpoint' => ['Checkpoint de dúvidas', 'ti-users', '#eab308'],
+        'paused'    => ['Aguardando fornecedor', 'ti-player-pause', '#a855f7'],
+        'escalated' => ['Escalonamento', 'ti-urgent', '#dc2626'],
         'integration' => ['Integração', 'ti-plug-connected', '#64748b'],
     ];
 

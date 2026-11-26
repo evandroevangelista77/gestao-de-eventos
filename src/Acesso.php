@@ -34,8 +34,8 @@ class Acesso
         'planejamento' => ['Planejamento', 'ti-route', 'Fluxo', 'rw', 'Projeto, marcos, kickoff, RACI, riscos, mudanças.'],
         'checklists'   => ['Checklists', 'ti-list-check', 'Fluxo', 'rw', 'Checklists por etapa.'],
         'marketing'    => ['Marketing', 'ti-speakerphone', 'Operação', 'rw', 'Peças, brindes (com foto), patrocinadores, programação, convidados e importação de planilha.'],
-        'compras'      => ['Compras', 'ti-shopping-cart', 'Operação', 'rw', 'Requisições, propostas, contratos, aditivos, recebimentos e NF.'],
-        'validacao'    => ['Validação de cotações', 'ti-scale', 'Fluxo', 'rw', 'Comparar as propostas e dar o parecer (validada, com ressalva ou reprovada) de cada requisição.'],
+        'compras'      => ['Compras', 'ti-shopping-cart', 'Operação', 'rw', 'Conferir e devolver requisições, cotar, pausar por fornecedor, enviar para decisão, contratos, recebimentos e NF. Também libera o Painel de Compras.'],
+        'validacao'    => ['Requisições e decisão das cotações', 'ti-gavel', 'Fluxo', 'rw', 'Área demandante: abrir requisições com teto, decidir as cotações (seguir, recotar) e agendar checkpoint.'],
         'logistica'    => ['Logística', 'ti-truck-delivery', 'Operação', 'rw', 'Materiais, reservas, contingência e aceites.'],
         'execucao'     => ['Execução', 'ti-player-play', 'Operação', 'rw', 'Atividades e ocorrências.'],
         'encerramento' => ['Encerramento', 'ti-flag-check', 'Operação', 'rw', 'Resultados, leads, lições, satisfação e conciliação.'],
@@ -218,7 +218,7 @@ class Acesso
         $fluxo = ['aprovacoes', 'planejamento', 'checklists', 'marketing', 'compras', 'validacao', 'logistica', 'execucao', 'encerramento', 'documentos'];
         return [
             'solicitante' => ['Solicitante', 'Abre o briefing e acompanha o evento. Anexa documentos. Não vê valores.', READ | CREATE, $mk(array_merge($view, ['aprovacoes', 'planejamento', 'checklists', 'marketing', 'compras', 'logistica', 'execucao', 'encerramento', 'decidir']), ['documentos', 'validacao'])],
-            'marketing'   => ['Marketing', 'Triagem, peças, brindes, convidados, produção e execução. Sem valores financeiros.', READ | CREATE, $mk(array_merge($view, ['aprovacoes', 'planejamento', 'compras', 'validacao', 'encerramento']), ['marketing', 'checklists', 'logistica', 'execucao', 'documentos', 'avisos'])],
+            'marketing'   => ['Marketing', 'Triagem, peças, brindes, convidados, produção e execução. Sem valores financeiros.', READ | CREATE, $mk(array_merge($view, ['aprovacoes', 'planejamento', 'compras', 'encerramento']), ['validacao', 'marketing', 'checklists', 'logistica', 'execucao', 'documentos', 'avisos'])],
             'pmo'         => ['PMO / Gerente de projeto', 'Coordena as etapas, edita qualquer evento e fecha o ciclo. Vê o financeiro só se receber o módulo.', READ | CREATE | UPDATE, $mk(array_merge($view, ['marketing', 'compras', 'decidir']), ['validacao', 'aprovacoes', 'planejamento', 'checklists', 'logistica', 'execucao', 'encerramento', 'documentos', 'avisos'])],
             'compras'     => ['Compras / Contratos', 'Cotações, contratos e recebimentos. Não fura o gate financeiro e não vê o orçamento.', READ | CREATE, $mk(array_merge($view, ['aprovacoes', 'planejamento', 'checklists', 'marketing', 'validacao', 'logistica', 'execucao', 'encerramento', 'decidir']), ['compras', 'documentos'])],
             'financeiro'  => ['Financeiro', 'Budget, EAC, realizado, viagens, conciliação, relatórios e exportação.', READ | CREATE | Evento::FINANCE, $mk(array_merge($view, ['planejamento', 'checklists', 'marketing', 'logistica', 'execucao', 'exportar', 'decidir']), ['aprovacoes', 'compras', 'validacao', 'financeiro', 'viagens', 'encerramento', 'documentos'])],

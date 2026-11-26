@@ -75,6 +75,10 @@ try {
             Registro::attachImage($evento, $regId, (array) $_FILES['reg_image']);
         }
         $back();
+    } elseif (isset($_POST['cmp_action'])) {
+        $load(false);
+        Session::addMessageAfterRedirect(htmlspecialchars(GlpiPlugin\Gestaoeventos\Compras::action($evento, $_POST)));
+        $back();
     } elseif (isset($_POST['reg_status'])) {
         $load();
         Registro::setStatus($evento, (int) ($_POST['reg_id'] ?? 0), (string) $_POST['reg_status']);

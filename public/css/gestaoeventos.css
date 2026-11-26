@@ -616,3 +616,23 @@
 .ge-subbtn.on { background: var(--kc); border-color: var(--kc); color: #0b1220; }
 .ge-subbtn.on .badge { background: #0b1220; color: var(--kc); }
 .ge-subwrap[data-ready] > .ge-sub:not(.on) { display: none; }
+
+/* esteira de compras */
+.ge-cmp-sec { border: 1px solid var(--tblr-border-color); border-radius: 10px; padding: .7rem .8rem; margin-bottom: .7rem; background: var(--tblr-bg-surface); }
+.ge-cmp-t { font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; color: var(--ge-title, #38bdf8); margin-bottom: .45rem; }
+.ge-cmp-props { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .5rem; }
+.ge-cmp-prop { position: relative; border: 1px solid var(--tblr-border-color); border-radius: 8px; padding: .55rem .65rem; }
+.ge-cmp-prop.off { opacity: .55; }
+.ge-cmp-prop form { position: absolute; right: .2rem; bottom: .2rem; }
+.ge-cmp-prop form .btn { margin: 0 !important; }
+.ge-cmp-notes { list-style: none; padding: 0; margin: 0; font-size: .85rem; }
+.ge-cmp-notes li { padding: .1rem 0; }
+.ge-cmp-more { margin-top: .5rem; }
+.ge-cmp-more > summary { cursor: pointer; font-size: .85rem; font-weight: 600; color: var(--tblr-primary); }
+.ge-cmp-more[open] > summary { margin-bottom: .35rem; }
+.ge-cmp-decide { border-color: #0ea5e9; box-shadow: 0 0 0 1px rgba(14, 165, 233, .25) inset; }
+.ge-cmp-rounds { list-style: none; padding: 0; margin: 0; }
+.ge-cmp-rounds li { padding: .4rem 0; border-bottom: 1px dashed var(--tblr-border-color); }
+.ge-cmp-rounds li:last-child { border-bottom: 0; }
+.ge-cmp-new > summary { cursor: pointer; list-style: none; }
+.ge-cmp-new > summary::-webkit-details-marker { display: none; }

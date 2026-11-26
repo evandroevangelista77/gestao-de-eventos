@@ -130,3 +130,25 @@
     let pending = false;
     new MutationObserver(() => { if (!pending) { pending = true; setTimeout(() => { pending = false; paint(); }, 150); } }).observe(document.body, {childList: true, subtree: true});
 })();
+
+// esteira de compras: campos da requisição por tipo e justificativa quando o prazo de retorno sai do padrão
+(() => {
+    const sync = (root) => {
+        root.querySelectorAll('select[data-ge-tipo]').forEach((sel) => {
+            const form = sel.closest('form');
+            form?.querySelectorAll('.ge-req').forEach((g) => { g.hidden = g.dataset.tipo !== sel.value; });
+        });
+        root.querySelectorAll('input[data-ge-prazo]').forEach((inp) => {
+            const box = inp.closest('form')?.querySelector('.ge-prazo-just');
+            if (box) box.hidden = inp.value === inp.dataset.default;
+        });
+    };
+    document.addEventListener('change', (ev) => {
+        if (ev.target.matches?.('select[data-ge-tipo], input[data-ge-prazo]')) sync(ev.target.closest('form') || document);
+    });
+    document.addEventListener('input', (ev) => {
+        if (ev.target.matches?.('input[data-ge-prazo]')) sync(ev.target.closest('form') || document);
+    });
+    sync(document);
+    new MutationObserver(() => sync(document)).observe(document.body, {childList: true, subtree: true});
+})();

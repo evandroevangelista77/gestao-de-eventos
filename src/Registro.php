@@ -91,7 +91,7 @@ class Registro
             'title' => ['Descrição', 'text', '', 1], 'qty' => ['Qtd.', 'number', '', 0], 'unit' => ['Unid.', 'text', '', 0], 'category' => ['Categoria', 'cat', '', 0], 'supplier' => ['Fornecedor', 'text', '', 1],
             'amount_budget' => ['Orçado (R$)', 'money', '', 1], 'amount_committed' => ['Contratado (R$)', 'money', '', 1], 'amount_real' => ['Pago (R$)', 'money', '', 1], 'date_due' => ['Data limite', 'date', '', 1],
             'parent_id' => ['Linha do orçamento', 'parent', 'lancamento', 0],
-            'status' => ['Etapa', 'select', ['requisicao' => 'Requisição', 'cotacao' => 'Cotação', 'negociacao' => 'Negociação', 'aprovacao' => 'Em aprovação', 'contrato' => 'Contrato', 'pedido' => 'Pedido emitido', 'producao' => 'Em produção', 'recebido' => 'Recebido', 'pago' => 'Pago', 'cancelado' => 'Cancelado'], 1]],
+            'status' => ['Etapa', 'select', ['requisicao' => 'Requisição (conferir)', 'devolvida' => 'Devolvida ao demandante', 'cotacao' => 'Em cotação', 'fornecedor' => 'Aguardando fornecedor', 'decisao' => 'Com o demandante', 'checkpoint' => 'Checkpoint de dúvidas', 'negociacao' => 'Decidida (fechar)', 'aprovacao' => 'Em aprovação', 'contrato' => 'Contrato', 'pedido' => 'Pedido emitido', 'producao' => 'Em produção', 'recebido' => 'Recebido', 'pago' => 'Pago', 'cancelado' => 'Cancelado'], 1]],
             ['totals' => ['amount_budget', 'amount_committed', 'amount_real']]],
         'proposta' => ['Propostas de fornecedores', 'ti-scale', 'compras', 'compras', [
             'parent_id' => ['Requisição', 'parent', 'compra', 1], 'supplier' => ['Fornecedor', 'text', '', 1], 'amount_budget' => ['Valor proposto (R$)', 'money', '', 1],
@@ -99,10 +99,10 @@ class Registro
         'contrato' => ['Contratos e termos', 'ti-file-signature', 'compras', 'compras', [
             'title' => ['Contrato / termo', 'text', '', 1], 'parent_id' => ['Requisição', 'parent', 'compra', 1], 'supplier' => ['Fornecedor', 'text', '', 1], 'doc_ref' => ['Assinatura / URL', 'text', '', 1],
             'date_due' => ['Vencimento', 'date', '', 1], 'status' => ['Situação', 'select', ['minuta' => 'Minuta', 'juridico' => 'Validação Jurídico', 'assinado' => 'Assinado', 'vencido' => 'Vencido'], 1]], []],
-        'validacao' => ['Pareceres de validação', 'ti-scale', 'validacao', 'validacao', [
+        'validacao' => ['Rodadas de decisão', 'ti-arrows-exchange', 'validacao', 'validacao', [
             'parent_id' => ['Requisição', 'parent', 'compra', 1], 'supplier' => ['Proposta / fornecedor validado', 'text', '', 1], 'amount_budget' => ['Valor validado (R$)', 'money', '', 1],
             'category' => ['Critério principal', 'select', ['preco' => 'Menor preço', 'tecnica' => 'Técnica e preço', 'unico' => 'Fornecedor único', 'urgencia' => 'Urgência', 'recorrente' => 'Fornecedor recorrente'], 1],
-            'status' => ['Parecer', 'select', ['pendente' => 'Pendente', 'validada' => 'Validada', 'ressalva' => 'Validada com ressalva', 'reprovada' => 'Reprovada (recotar)'], 1],
+            'status' => ['Decisão', 'select', ['aguardando' => 'Aguardando decisão', 'checkpoint' => 'Checkpoint', 'validada' => 'Seguir', 'ressalva' => 'Seguir com ressalva', 'reprovada' => 'Recotar'], 1],
             'date_done' => ['Validado em', 'date', '', 1], 'detail' => ['Análise / ressalvas', 'textarea', '', 0]], ['totals' => ['amount_budget']]],
         'aditivo' => ['Aditivos de custo ou escopo', 'ti-file-plus', 'compras', 'compras', [
             'title' => ['Aditivo', 'text', '', 1], 'parent_id' => ['Requisição', 'parent', 'compra', 1], 'amount_eac' => ['Valor do aditivo (R$)', 'money', '', 1],
@@ -611,6 +611,9 @@ class Registro
             }
             if (in_array($new, $commit, true)) {
                 $block = Gate::commitBlocks($ev, $amount, $old ? (int) $old['id'] : 0, (float) ($old['amount_committed'] ?? 0));
+                if ($old && !in_array($old['status'], ['negociacao', 'aprovacao', 'contrato', 'pedido', 'producao', 'recebido', 'pago'], true)) {
+                    $block[] = 'A área demandante ainda não decidiu a cotação (aba Decisão das cotações).';
+                }
                 if ($old && $new !== 'pago' && Aprovacao::stateFor($ev->getID(), 'compra', (int) $old['id']) !== 'approved' && $amount > 0) {
                     $block[] = 'A compra não tem aprovação da alçada (' . Menu::money($amount) . '). Solicite a aprovação antes de contratar.';
                 }

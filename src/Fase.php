@@ -184,31 +184,40 @@ class Fase
                 }
                 break;
             case 'compras_ok':
-                if ($c = $n('compra', ['status' => ['requisicao', 'cotacao', 'negociacao', 'aprovacao']])) {
-                    $out[] = "$c compra(s) ainda em requisição, cotação, negociação ou aprovação (aba Compras).";
+                if ($c = $n('compra', ['status' => ['negociacao', 'aprovacao']])) {
+                    $out[] = "$c compra(s) decidida(s) ainda sem alçada ou contrato (aba Contratação e compra).";
                 }
                 if ($c = $n('contrato', ['status' => ['minuta', 'juridico']])) {
-                    $out[] = "$c contrato(s) sem assinatura (aba Compras).";
+                    $out[] = "$c contrato(s) sem assinatura (aba Contratação e compra).";
                 }
                 if ($c = countElementsInTable(Aprovacao::getTable(), ['plugin_gestaoeventos_eventos_id' => $id, 'kind' => ['compra', 'aditivo'], 'status' => 'pending'])) {
                     $out[] = "$c aprovação(ões) de compra ou aditivo pendente(s).";
                 }
                 break;
+            case 'cotacoes_enviadas':
+                foreach (Registro::forEvento($id, 'compra') as $c) {
+                    $t = '"' . mb_strimwidth((string) $c['title'], 0, 40, '…') . '"';
+                    $out[] = match ((string) $c['status']) {
+                        'requisicao' => "Compras precisa conferir a requisição $t (aba Cotações).",
+                        'devolvida' => "A requisição $t foi devolvida: a área demandante precisa completar (aba Cotações).",
+                        'cotacao' => "Compras precisa cotar e enviar $t para decisão (aba Cotações).",
+                        'fornecedor' => "$t aguarda retorno do fornecedor (aba Cotações).",
+                        default => null,
+                    };
+                }
+                $out = array_values(array_filter($out));
+                break;
             case 'cotacoes_ok':
                 foreach (Registro::forEvento($id, 'compra') as $c) {
-                    if (in_array($c['status'], ['cancelado', 'requisicao'], true)) {
-                        continue;
-                    }
-                    $vals = array_filter(Registro::forEvento($id, 'validacao'), fn ($v) => (int) $v['parent_id'] === (int) $c['id']);
-                    $st = array_column($vals, 'status');
                     $t = '"' . mb_strimwidth((string) $c['title'], 0, 40, '…') . '"';
-                    if (in_array('validada', $st, true) || in_array('ressalva', $st, true)) {
-                        continue;
-                    }
-                    $out[] = in_array('reprovada', $st, true)
-                        ? "A cotação de $t foi reprovada: recote e registre um novo parecer (aba Validação de cotações)."
-                        : "Falta o parecer de validação da cotação de $t (aba Validação de cotações).";
+                    $out[] = match ((string) $c['status']) {
+                        'decisao' => "Falta a decisão da área demandante sobre $t (aba Decisão das cotações).",
+                        'checkpoint' => "$t está em checkpoint de dúvidas: registre o checkpoint e decida (aba Decisão das cotações).",
+                        'requisicao', 'devolvida', 'cotacao', 'fornecedor' => "$t voltou para cotação (aba Cotações).",
+                        default => null,
+                    };
                 }
+                $out = array_values(array_filter($out));
                 break;
             case 'producao_ok':
                 if ($c = $n('checklist', ['is_critical' => 1, 'status' => 'a_fazer', 'phase' => ['compras', 'producao']])) {
@@ -683,8 +692,9 @@ class Fase
         $metrics = match ($code) {
             'briefing' => [],
             'planejamento' => [['Marcos', 'marco', ['feito'], ['andamento'], ['a_fazer', 'bloqueado']]],
-            'compras' => [['Compras', 'compra', ['recebido', 'pago'], ['aprovacao', 'contrato', 'pedido', 'producao', 'negociacao', 'cotacao'], ['requisicao']]],
-            'validacao' => [['Pareceres', 'validacao', ['validada', 'ressalva'], [], ['pendente', 'reprovada']]],
+            'compras' => [['Requisições', 'compra', ['decisao', 'checkpoint', 'negociacao', 'aprovacao', 'contrato', 'pedido', 'producao', 'recebido', 'pago'], ['cotacao', 'fornecedor'], ['requisicao', 'devolvida']]],
+            'contratacao' => [['Compras', 'compra', ['recebido', 'pago', 'producao', 'pedido'], ['aprovacao', 'contrato'], ['negociacao']]],
+            'validacao' => [['Rodadas', 'validacao', ['validada', 'ressalva'], ['checkpoint'], ['aguardando', 'pendente']], ['Recotações', 'validacao', ['reprovada'], [], []]],
             'producao' => [['Peças', 'peca', ['aprovada', 'publicada'], ['em_aprovacao'], ['rascunho']], ['Brindes', 'brinde', ['recebido', 'entregue'], ['arte', 'producao'], ['a_definir']],
                 ['Convidados', 'convidado', ['confirmado', 'presente'], [], ['convidado']]],
             'prontidao' => [['Checklists', 'checklist', ['feito', 'na'], [], ['a_fazer']]],
@@ -709,7 +719,7 @@ class Fase
                 $pend[] = "$name: <b>$n</b> a fazer";
             }
         }
-        if ($code === 'avaliacao' || $code === 'compras' || $code === 'planejamento') {
+        if ($code === 'avaliacao' || $code === 'contratacao' || $code === 'planejamento') {
             $ap = ['approved' => 0, 'pending' => 0];
             foreach ($DB->request(['SELECT' => ['status'], 'FROM' => Aprovacao::getTable(), 'WHERE' => ['plugin_gestaoeventos_eventos_id' => $id]]) as $r) {
                 $ap[$r['status']] = ($ap[$r['status']] ?? 0) + 1;

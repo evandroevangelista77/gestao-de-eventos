@@ -139,13 +139,22 @@ function plugin_gestaoeventos_install(): bool
         }
     }
 
-    // etapas novas no meio do fluxo (centro de custo 1.4.0, validação de cotações 1.5.0): acerta a posição nas fases
+    // 1.6.0 (reunião com Compras): Cotações → Decisão das cotações → Contratação e compra. Renomeia o que ainda
+    // está com o nome padrão antigo e converte as rodadas de validação da 1.5.0.
+    foreach (['compras' => ['Cotações e contratações', 'Cotações'], 'validacao' => ['Avaliação e validação das cotações', 'Decisão das cotações']] as $code => [$old, $new]) {
+        $DB->update(Etapa::getTable(), ['name' => $new, 'description' => Etapa::DEFAULTS[$code][4]], ['code' => $code, 'name' => $old]);
+    }
+    $DB->update(Etapa::getTable(), ['area' => 'Área demandante'], ['code' => 'validacao', 'area' => 'Financeiro / Solicitante']);
+    $DB->update(Registro::getTable(), ['status' => 'aguardando'], ['kind' => 'validacao', 'status' => 'pendente']);
+
+    // etapas novas no meio do fluxo (centro de custo 1.4.0, decisão das cotações 1.5.0, contratação 1.6.0): acerta a posição nas fases
     // dos eventos e cria a etapa onde faltar. Evento que já passou do ponto (etapa seguinte ativa, concluída ou pulada)
     // recebe a etapa como concluída (se já cumpre o que ela pede) ou pulada; os demais recebem pendente.
     $DB->doQuery('UPDATE `' . Fase::getTable() . '` f JOIN `' . Etapa::getTable() . '` e ON e.code = f.code SET f.position = e.position');
     $novas = [
         'centrocusto' => ['avaliacao', fn (array $ev) => trim((string) $ev['cc_number']) !== ''],
         'validacao'   => ['compras', fn (array $ev) => false],
+        'contratacao' => ['validacao', fn (array $ev) => true],
     ];
     foreach ($novas as $code => [$prev, $isDone]) {
         $et = $DB->request(['FROM' => Etapa::getTable(), 'WHERE' => ['code' => $code]])->current();

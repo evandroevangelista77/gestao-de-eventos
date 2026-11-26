@@ -23,7 +23,7 @@ class Dicas
     /** palavra na mensagem de pendência → aba onde resolver */
     private const ONDE = [
         '/aprova(ç|c)ão|alçada/iu' => 'aprovacoes', '/or(ç|c)amento base|budget|lan(ç|c)amento|conciliação|fiscal|documento fiscal/iu' => 'financeiro', '/projeto|kickoff|marco|RACI/u' => 'planejamento',
-        '/checklist/iu' => 'checklists', '/peça|brinde|patroc|convidad|lead|lições?|resultado|objetivo|satisfa/iu' => 'marketing', '/compra|contrato|cotação|requisição/iu' => 'compras',
+        '/checklist/iu' => 'checklists', '/peça|brinde|patroc|convidad|lead|lições?|resultado|objetivo|satisfa/iu' => 'marketing', '/compra|contrato|cotação|requisição|recota|fornecedor/iu' => 'compras',
         '/entrega|material|diverg|contingência|prontidão|reserva/iu' => 'logistica', '/ocorr(ê|e)ncia|emergencial/iu' => 'execucao', '/pasta sharepoint|aceite formal|Definition|logística/iu' => 'encerramento',
     ];
 
@@ -120,7 +120,7 @@ class Dicas
         // data do evento
         if ($f['date_start']) {
             $days = (int) floor((strtotime($f['date_start']) - $now) / 86400);
-            if ($days >= 0 && $days <= 14 && $p && in_array($p['code'], ['briefing', 'avaliacao', 'centrocusto', 'planejamento', 'compras'], true)) {
+            if ($days >= 0 && $days <= 14 && $p && in_array($p['code'], ['briefing', 'avaliacao', 'centrocusto', 'planejamento', 'compras', 'validacao'], true)) {
                 $add('late', "O evento começa em $days dia(s) e ainda está em \"" . Fase::name($p['code']) . '": priorize o que impede avançar.', null, 'GP');
             }
             if ($days >= 0 && $days <= 30 && (int) $f['audience'] > 0 && $n('convidado', ['status' => ['confirmado', 'presente']]) < 0.6 * (int) $f['audience']) {
@@ -189,20 +189,16 @@ class Dicas
                 }
                 break;
             case 'compras':
-                $big = array_filter(Registro::forEvento($ev->getID(), 'compra'), fn ($r) => (float) $r['amount_budget'] >= 20000 && $r['status'] !== 'cancelado');
-                foreach ($big as $r) {
-                    if (Registro::countKind($ev->getID(), 'proposta', ['parent_id' => $r['id']]) < 2) {
-                        $add('todo', 'A compra "' . mb_strimwidth((string) $r['title'], 0, 40, '…') . '" é de valor relevante e tem menos de duas propostas: registre a comparação ou a justificativa.', 'compras', 'Compras');
+            case 'validacao':
+            case 'contratacao':
+                if ($miss = Fase::missing($ev, ['code' => $code])) {
+                    $add('todo', $miss[0], $code, ['compras' => 'Compras', 'validacao' => 'Área demandante', 'contratacao' => 'Compras'][$code]);
+                }
+                foreach (Registro::forEvento($ev->getID(), 'compra') as $c) {
+                    if ((int) (Compras::extra($c)['rounds'] ?? 0) >= 2) {
+                        $add('warn', '"' . mb_strimwidth((string) $c['title'], 0, 40, '…') . '" já voltou ' . (int) Compras::extra($c)['rounds'] . ' vezes para recotação: alinhe escopo e teto antes da próxima rodada.', 'validacao', 'Área demandante / Compras');
                         break;
                     }
-                }
-                if ($n('contrato', ['status' => ['minuta', 'juridico']])) {
-                    $add('todo', 'Há contrato aguardando validação do Jurídico ou assinatura.', 'compras', 'Compras / Jurídico');
-                }
-                break;
-            case 'validacao':
-                if ($miss = Fase::missing($ev, ['code' => 'validacao'])) {
-                    $add('todo', $miss[0], 'validacao', 'Financeiro / Solicitante');
                 }
                 break;
             case 'producao':
