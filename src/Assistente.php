@@ -315,7 +315,7 @@ class Assistente
             }
         }
         // telas da Gestão de Eventos, sem acerto exato: tenta pelo vocabulário (radicais parecidos); responde o melhor e oferece os parecidos
-        if ($best === '' && $strict && $lenient && ($len = self::lenient($qs))) {
+        if ($best === '' && $strict && $lenient && self::onTopic($f) && ($len = self::lenient($qs))) {
             [$key, $others] = $len;
             [$text, $actions, $chips] = self::render($key);
             $alt = self::chips($others, 2);
@@ -326,6 +326,12 @@ class Assistente
             return null;
         }
         return self::render($best);
+    }
+
+    /** A pergunta fala de algo da Gestão de Eventos? Sem isso, o assistente não "adivinha" por palavras soltas. */
+    private static function onTopic(string $f): bool
+    {
+        return self::anchored($f) || (bool) preg_match('/\b(evento\w*|etapa\w*|slo|aprov\w*|alcada\w*|compra\w*|cotac\w*|financeir\w*|orcament\w*|budget|eac|viage\w*|convidad\w*|brinde\w*|lead\w*|crm|checklist\w*|calendario|painel|relatorio\w*|documento\w*|aba|abas|escopo|briefing|centro de custo|fornecedor\w*|contrat\w*|encerr\w*|execuc\w*|producao|logistica|marketing|prazo\w*|semaforo|risco)\b/', $f);
     }
 
     /** Radicais "parecidos" (mesmo começo): mudar/mudo, fechar/fechamento. */
