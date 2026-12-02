@@ -25,6 +25,9 @@ function plugin_init_gestaoeventos(): void
 
     $PLUGIN_HOOKS['csrf_compliant']['gestaoeventos'] = true;
 
+    // assistente da Central de Ajuda (só age se a Central estiver ativa)
+    $PLUGIN_HOOKS['ajuda_assist']['gestaoeventos'] = fn () => \GlpiPlugin\Gestaoeventos\Assistente::registration();
+
     Plugin::registerClass(Evento::class, ['document_types' => true]);
     Plugin::registerClass(ProfileTab::class, ['addtabon' => [Profile::class]]);
 
